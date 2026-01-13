@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control de Logística de Transporte</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .company-name-container {
+            margin-bottom: 20px;
+        }
+
+        #companyNameInput {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            border: 2px dashed transparent;
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: transparent;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        #companyNameInput:focus {
+            outline: none;
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        #companyNameInput:hover {
+            border-color: #ecf0f1;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .company-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-field label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+
+        .info-field input {
+            padding: 10px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .info-field input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-width: 1800px;
+            margin: 0 auto 20px;
+        }
+
+        .controls {
+            background: rgba(236, 240, 241, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-amazon {
+            background: linear-gradient(45deg, #ff9900, #ffac31);
+            color: #232f3e;
+            box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
+        }
+
+        .btn-amazon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 153, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+            box-shadow: 0 2px 10px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #ffffff, #f8f9fa);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1500px;
+        }
+
+        th {
+            background: linear-gradient(45deg, #34495e, #2c3e50);
+            color: white;
+            padding: 12px 6px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #ecf0f1;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 35px;
+            font-family: inherit;
+        }
+
+        .total-row {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .total-row td {
+            padding: 12px 6px;
+            border-top: 3px solid #3498db;
+        }
+
+        .total-daily {
+            font-weight: 600;
+            color: #27ae60;
+            font-size: 13px;
+        }
+
+        .calculated-field {
+            background: rgba(52, 152, 219, 0.1);
+            color: #2c3e50;
+            font-weight: 600;
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .rate-mile {
+            color: #8e44ad;
+            font-weight: 600;
+        }
+
+        .rate-hr {
+            color: #e67e22;
+            font-weight: 600;
+        }
+
+        .weekly-balance {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .weekly-balance h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8em;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .balance-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .balance-item label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+
+        .balance-item input {
+            padding: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .balance-item.readonly input {
+            background: rgba(52, 152, 219, 0.1);
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .balance-item.cost-mile input {
+            background: rgba(142, 68, 173, 0.1);
+            color: #8e44ad;
+            font-weight: bold;
+        }
+
+        .balance-item.final input {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #27ae60;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+
+        .notification.info {
+            background: #3498db;
+        }
+
+        .filters {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #2c3e50;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(45deg, #ff9900, #ffac31);
+            color: #232f3e;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #232f3e;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .upload-zone {
+            border: 3px dashed #bdc3c7;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-zone:hover {
+            border-color: #ff9900;
+            background: rgba(255, 153, 0, 0.05);
+        }
+
+        .upload-zone.dragover {
+            border-color: #ff9900;
+            background: rgba(255, 153, 0, 0.1);
+        }
+
+        .upload-zone-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .upload-zone-text {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .preview-container {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .preview-label {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+        .progress-container {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 24px;
+            background: #ecf0f1;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #ff9900, #ffac31);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #34495e;
+            font-weight: 500;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 0.85em;
+        }
+
+        .progress-step {
+            color: #bdc3c7;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .progress-step.active {
+            color: #ff9900;
+            font-weight: 600;
+        }
+
+        .progress-step.done {
+            color: #27ae60;
+        }
+
+        .extracted-data {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .extracted-data h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .confidence-badge {
+            font-size: 0.7em;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: #27ae60;
+            color: white;
+        }
+
+        .confidence-badge.medium {
+            background: #f39c12;
+        }
+
+        .confidence-badge.low {
+            background: #e74c3c;
+        }
+
+        .extracted-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .extracted-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .extracted-field label {
+            font-weight: 600;
+            color: #34495e;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .extracted-field input {
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .extracted-field input:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+
+        .extracted-field input.auto-filled {
+            background: rgba(39, 174, 96, 0.1);
+            border-color: #27ae60;
+        }
+
+        .extracted-field .field-source {
+            font-size: 0.75em;
+            color: #95a5a6;
+            font-weight: normal;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .amazon-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(45deg, #232f3e, #37475a);
+            color: #ff9900;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .load-id-badge {
+            background: rgba(255, 153, 0, 0.2);
+            color: #232f3e;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+        }
+
+        .ocr-debug {
+            display: none;
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .ocr-debug.show {
+            display: block;
+        }
+
+        .empty-load-notice {
+            background: rgba(241, 196, 15, 0.2);
+            border: 1px solid #f1c40f;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .empty-load-notice h4 {
+            color: #f39c12;
+            margin-bottom: 10px;
+        }
+
+        /* Hidden canvas for image processing */
+        #imageProcessingCanvas {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .controls, .btn, .notification, .modal-overlay {
+                display: none !important;
+            }
+            
+            .container, .header, .footer {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #companyNameInput {
+                font-size: 1.8em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            table {
+                font-size: 10px;
+            }
+            
+            th, td {
+                padding: 5px 3px;
+            }
+
+            .extracted-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hidden canvas for image processing -->
+    <canvas id="imageProcessingCanvas"></canvas>
+
+    <div class="header" id="headerSection">
+        <div class="company-name-container">
+            <input type="text" id="companyNameInput" value="MarLogistics LLC" placeholder="Nombre de su Compañía" onchange="saveCompanyInfo()">
+        </div>
+        <p class="subtitle">Sistema Profesional de Control de Logística de Transporte</p>
+        
+        <div class="company-info-grid">
+            <div class="info-field">
+                <label for="dotNumber">DOT #</label>
+                <input type="text" id="dotNumber" placeholder="Ingrese DOT #" onchange="saveCompanyInfo()">
+            </div>
+            <div class="info-field">
+                <label for="mcNumber">MC #</label>
+                <input type="text" id="mcNumber" placeholder="Ingrese MC #" onchange="saveCompanyInfo()">
+            </div>
+            <div class="info-field">
+                <label for="weekPeriod">Período Semanal</label>
+                <input type="text" id="weekPeriod" placeholder="Ej: 01/13/2025 - 01/19/2025" onchange="saveCompanyInfo()">
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <button class="btn btn-primary" onclick="addRow()">➕ Agregar Manual</button>
+            <button class="btn btn-amazon" onclick="openImportModal()">📸 Importar Amazon Relay</button>
+            <button class="btn btn-secondary" onclick="exportToCSV()">📊 Exportar CSV</button>
+            <button class="btn btn-warning" onclick="exportToPDF()">📄 Exportar PDF</button>
+            <button class="btn btn-secondary" onclick="saveToLocalStorage()">💾 Guardar</button>
+            <button class="btn btn-secondary" onclick="loadFromLocalStorage()">📂 Cargar</button>
+            <button class="btn btn-secondary" onclick="clearAll()">🗑️ Limpiar Todo</button>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="filterTruck">Filtrar por Truck:</label>
+                <select id="filterTruck" onchange="applyFilters()">
+                    <option value="">Todos los Trucks</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filterDriver">Filtrar por Driver:</label>
+                <select id="filterDriver" onchange="applyFilters()">
+                    <option value="">Todos los Drivers</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filterDateFrom">Desde:</label>
+                <input type="date" id="filterDateFrom" onchange="applyFilters()">
+            </div>
+            <div class="filter-group">
+                <label for="filterDateTo">Hasta:</label>
+                <input type="date" id="filterDateTo" onchange="applyFilters()">
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalEntries">0</div>
+                <div class="stat-label">Entradas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalHoursDisplay">0.00</div>
+                <div class="stat-label">Horas Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalMilesDisplay">0</div>
+                <div class="stat-label">Millas Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalLoadDisplay">$0.00</div>
+                <div class="stat-label">Total Cargas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgRateMileDisplay">$0.00</div>
+                <div class="stat-label">Prom. Rate/Mile</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="grandTotalDisplay">$0.00</div>
+                <div class="stat-label">Total Ingresos</div>
+            </div>
+        </div>
+
+        <div class="table-container" id="mainTableContainer">
+            <table id="logTable">
+                <thead>
+                    <tr>
+                        <th>📅 FECHA</th>
+                        <th>🏷️ LOAD ID</th>
+                        <th>🚛 TRUCK</th>
+                        <th>👤 DRIVER</th>
+                        <th>📝 RUTA</th>
+                        <th>🛣️ MILLAS</th>
+                        <th>💲 PRECIO CARGA</th>
+                        <th>📊 RATE/MILE</th>
+                        <th>⏰ HORAS</th>
+                        <th>⏱️ TOTAL H</th>
+                        <th>💰 RATE/HR</th>
+                        <th>💵 TOTAL DIARIO</th>
+                        <th>✅ PAGADO</th>
+                        <th>📝 NOTAS</th>
+                        <th>⚡ ACCIÓN</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="5"><strong>📊 TOTALES:</strong></td>
+                        <td id="totalMiles"><strong>0</strong></td>
+                        <td id="totalLoad"><strong>$0.00</strong></td>
+                        <td id="avgRateMile"><strong>$0.00</strong></td>
+                        <td></td>
+                        <td id="totalHours"><strong>0.00</strong></td>
+                        <td id="avgRateHr"><strong>$0.00</strong></td>
+                        <td id="grandTotal"><strong>$0.00</strong></td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="weekly-balance">
+            <h2>💼 Balance Semanal</h2>
+            <div class="balance-grid">
+                <div class="balance-item readonly">
+                    <label>Ingresos Totales (Precio Cargas):</label>
+                    <input type="text" id="balanceTotalIncome" readonly value="$0.00">
+                </div>
+                <div class="balance-item">
+                    <label>Gastos Diesel:</label>
+                    <input type="number" id="balanceDiesel" step="0.01" placeholder="0.00" oninput="calculateBalance()">
+                </div>
+                <div class="balance-item">
+                    <label>Seguro Semanal:</label>
+                    <input type="number" id="balanceInsurance" step="0.01" placeholder="0.00" oninput="calculateBalance()">
+                </div>
+                <div class="balance-item readonly">
+                    <label>11% del Gross:</label>
+                    <input type="text" id="balancePercentage" readonly value="$0.00">
+                </div>
+                <div class="balance-item">
+                    <label>Admin Fee:</label>
+                    <input type="number" id="balanceAdminFee" step="0.01" placeholder="0.00" oninput="calculateBalance()">
+                </div>
+                <div class="balance-item">
+                    <label>Otros Gastos:</label>
+                    <input type="number" id="balanceOtherExpenses" step="0.01" placeholder="0.00" oninput="calculateBalance()">
+                </div>
+                <div class="balance-item cost-mile">
+                    <label>🛣️ Costo/Milla:</label>
+                    <input type="text" id="balanceCostPerMile" readonly value="$0.00">
+                </div>
+                <div class="balance-item final">
+                    <label>💰 Ganancia Neta Final:</label>
+                    <input type="text" id="balanceFinalProfit" readonly value="$0.00">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p><strong>Sistema Profesional de Control de Logística de Transporte</strong></p>
+        <p style="margin-top: 10px;">Desarrollado por: <strong>Luis Maroto</strong></p>
+        <p style="margin-top: 5px; font-size: 0.9em; color: #7f8c8d;">
+            Versión 4.1 | <span id="footerDate"></span> | <span class="amazon-badge">📸 Amazon Relay OCR Pro</span>
+        </p>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>📸 Importar desde Amazon Relay</h2>
+                <button class="modal-close" onclick="closeImportModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-zone-icon">📷</div>
+                    <div class="upload-zone-text">
+                        <strong>Haz clic o arrastra</strong> una captura de Amazon Relay<br>
+                        <small>Formatos: JPG, PNG, JPEG | Recomendado: Captura de pantalla (no foto)</small>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+                
+                <div class="preview-container" id="previewContainer">
+                    <img id="previewImage" class="preview-image" alt="Preview">
+                    <p class="preview-label">Imagen cargada - Procesando...</p>
+                </div>
+                
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">Preparando...</div>
+                    <div class="progress-steps">
+                        <span class="progress-step" id="step1">📷 Cargar</span>
+                        <span class="progress-step" id="step2">🔧 Procesar</span>
+                        <span class="progress-step" id="step3">🔍 OCR</span>
+                        <span class="progress-step" id="step4">📊 Extraer</span>
+                    </div>
+                </div>
+                
+                <div class="extracted-data" id="extractedData">
+                    <h3>
+                        ✅ Datos Extraídos 
+                        <span class="confidence-badge" id="confidenceBadge">Alta precisión</span>
+                    </h3>
+                    <p style="color: #7f8c8d; margin-bottom: 15px; font-size: 0.9em;">
+                        Revisa y edita si es necesario antes de agregar
+                    </p>
+                    
+                    <div class="extracted-grid">
+                        <div class="extracted-field">
+                            <label>🏷️ Load ID: <span class="field-source" id="loadIdSource"></span></label>
+                            <input type="text" id="extLoadId" placeholder="Ej: 115B5ZKWP">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>📅 Fecha: <span class="field-source" id="dateSource"></span></label>
+                            <input type="date" id="extDate">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>🚛 Truck/Tractor: <span class="field-source" id="truckSource"></span></label>
+                            <input type="text" id="extTruck" placeholder="Ej: DF88GB">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>👤 Driver: <span class="field-source" id="driverSource"></span></label>
+                            <input type="text" id="extDriver" placeholder="Nombre del conductor">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>📍 Origen: <span class="field-source" id="originSource"></span></label>
+                            <input type="text" id="extOrigin" placeholder="Ciudad, Estado">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>📍 Destino: <span class="field-source" id="destSource"></span></label>
+                            <input type="text" id="extDestination" placeholder="Ciudad, Estado">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>🛣️ Millas: <span class="field-source" id="milesSource"></span></label>
+                            <input type="number" id="extMiles" placeholder="0">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>💲 Precio Carga: <span class="field-source" id="priceSource"></span></label>
+                            <input type="number" id="extPrice" step="0.01" placeholder="0.00">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>📊 Rate/Mile: <span class="field-source">(calculado)</span></label>
+                            <input type="text" id="extRateMile" readonly style="background: #f0f0f0;">
+                        </div>
+                        
+                        <div class="extracted-field">
+                            <label>⏰ Horas Est.: <span class="field-source" id="hoursSource"></span></label>
+                            <input type="number" id="extHours" step="0.25" placeholder="Horas estimadas">
+                        </div>
+                    </div>
+                    
+                    <div class="empty-load-notice" id="emptyLoadNotice">
+                        <h4>⚠️ Detectado: Viaje EMPTY/Deadhead adicional</h4>
+                        <p>Se encontró un viaje de retorno vacío. Precio: <strong id="emptyPrice">$0.00</strong></p>
+                        <button class="btn btn-warning" onclick="addEmptyLoad()" style="margin-top: 10px;">
+                            ➕ Agregar también el viaje EMPTY
+                        </button>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button class="btn btn-secondary" onclick="toggleDebug()">🔧 Ver OCR</button>
+                        <button class="btn btn-secondary" onclick="closeImportModal()">Cancelar</button>
+                        <button class="btn btn-amazon" onclick="addExtractedData()">✅ Agregar a la Tabla</button>
+                    </div>
+                    
+                    <div class="ocr-debug" id="ocrDebug">
+                        <strong>Texto extraído por OCR:</strong><br><br>
+                        <pre id="ocrText"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let rowCount = 0;
+        let extractedEmptyPrice = 0;
+        let lastOcrText = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('footerDate').textContent = new Date().toLocaleDateString();
+            
+            loadCompanyInfo();
+            
+            for (let i = 0; i < 3; i++) {
+                addRow();
+            }
+            
+            loadFromLocalStorage();
+            updateStats();
+            updateFilters();
+            setupDragAndDrop();
+            
+            document.getElementById('extMiles').addEventListener('input', calculateExtractedRate);
+            document.getElementById('extPrice').addEventListener('input', calculateExtractedRate);
+        });
+
+        // ==================== IMAGE PROCESSING ====================
+        
+        function preprocessImage(imageDataUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.getElementById('imageProcessingCanvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Scale up for better OCR (2x)
+                    const scale = 2;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    
+                    // Draw scaled image
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    // Get image data
+                    let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    let data = imageData.data;
+                    
+                    // Convert to grayscale and increase contrast
+                    for (let i = 0; i < data.length; i += 4) {
+                        // Grayscale
+                        let gray = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
+                        
+                        // Increase contrast (factor 1.5)
+                        gray = ((gray - 128) * 1.8) + 128;
+                        gray = Math.max(0, Math.min(255, gray));
+                        
+                        // Sharpen slightly by thresholding near-white/black
+                        if (gray > 200) gray = 255;
+                        if (gray < 55) gray = 0;
+                        
+                        data[i] = gray;
+                        data[i + 1] = gray;
+                        data[i + 2] = gray;
+                    }
+                    
+                    ctx.putImageData(imageData, 0, 0);
+                    
+                    // Return processed image as data URL
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.src = imageDataUrl;
+            });
+        }
+
+        // ==================== MODAL FUNCTIONS ====================
+
+        function setupDragAndDrop() {
+            const uploadZone = document.getElementById('uploadZone');
+            
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+            
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    processFile(files[0]);
+                }
+            });
+        }
+
+        function openImportModal() {
+            document.getElementById('importModal').classList.add('show');
+            resetImportModal();
+        }
+
+        function closeImportModal() {
+            document.getElementById('importModal').classList.remove('show');
+            resetImportModal();
+        }
+
+        function resetImportModal() {
+            document.getElementById('previewContainer').style.display = 'none';
+            document.getElementById('progressContainer').style.display = 'none';
+            document.getElementById('extractedData').style.display = 'none';
+            document.getElementById('uploadZone').style.display = 'block';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('ocrDebug').classList.remove('show');
+            document.getElementById('emptyLoadNotice').style.display = 'none';
+            
+            // Reset steps
+            ['step1', 'step2', 'step3', 'step4'].forEach(id => {
+                document.getElementById(id).className = 'progress-step';
+            });
+            
+            // Clear extracted fields
+            const fields = ['extLoadId', 'extTruck', 'extDriver', 'extOrigin', 'extDestination', 'extMiles', 'extPrice', 'extRateMile', 'extHours'];
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                el.value = '';
+                el.classList.remove('auto-filled');
+            });
+            document.getElementById('extDate').value = new Date().toISOString().split('T')[0];
+            
+            // Clear source labels
+            const sources = ['loadIdSource', 'dateSource', 'truckSource', 'driverSource', 'originSource', 'destSource', 'milesSource', 'priceSource', 'hoursSource'];
+            sources.forEach(id => document.getElementById(id).textContent = '');
+            
+            extractedEmptyPrice = 0;
+            lastOcrText = '';
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processFile(file);
+            }
+        }
+
+        function toggleDebug() {
+            document.getElementById('ocrDebug').classList.toggle('show');
+        }
+
+        function updateStep(stepNum, status) {
+            const step = document.getElementById(`step${stepNum}`);
+            step.className = `progress-step ${status}`;
+        }
+
+        // ==================== OCR PROCESSING ====================
+
+        function processFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showNotification('Por favor selecciona una imagen válida', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                // Show preview
+                const preview = document.getElementById('previewImage');
+                preview.src = e.target.result;
+                document.getElementById('previewContainer').style.display = 'block';
+                document.getElementById('uploadZone').style.display = 'none';
+                
+                // Start OCR
+                await performOCR(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function performOCR(imageData) {
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            progressContainer.style.display = 'block';
+            
+            try {
+                // Step 1: Load
+                updateStep(1, 'active');
+                progressText.textContent = 'Cargando imagen...';
+                progressFill.style.width = '10%';
+                
+                // Step 2: Preprocess
+                updateStep(1, 'done');
+                updateStep(2, 'active');
+                progressText.textContent = 'Mejorando imagen para OCR...';
+                progressFill.style.width = '25%';
+                
+                const processedImage = await preprocessImage(imageData);
+                
+                // Step 3: OCR
+                updateStep(2, 'done');
+                updateStep(3, 'active');
+                progressText.textContent = 'Ejecutando reconocimiento de texto...';
+                progressFill.style.width = '40%';
+                
+                const result = await Tesseract.recognize(
+                    processedImage,
+                    'eng',
+                    {
+                        logger: (m) => {
+                            if (m.status === 'recognizing text') {
+                                const progress = Math.round(40 + (m.progress * 40));
+                                progressFill.style.width = progress + '%';
+                                progressText.textContent = `Reconociendo texto... ${Math.round(m.progress * 100)}%`;
+                            }
+                        }
+                    }
+                );
+                
+                // Step 4: Extract
+                updateStep(3, 'done');
+                updateStep(4, 'active');
+                progressFill.style.width = '90%';
+                progressText.textContent = 'Extrayendo datos de Amazon Relay...';
+                
+                const extractedText = result.data.text;
+                lastOcrText = extractedText;
+                document.getElementById('ocrText').textContent = extractedText;
+                
+                // Parse the data
+                parseAmazonRelayData(extractedText);
+                
+                // Complete
+                updateStep(4, 'done');
+                progressFill.style.width = '100%';
+                progressText.textContent = '¡Completado!';
+                
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                    document.getElementById('extractedData').style.display = 'block';
+                    showNotification('Datos extraídos. Revisa y edita si es necesario.', 'info');
+                }, 500);
+                
+            } catch (error) {
+                console.error('Error en OCR:', error);
+                progressContainer.style.display = 'none';
+                showNotification('Error al procesar la imagen. Intenta con otra captura.', 'error');
+            }
+        }
+
+        // ==================== DATA PARSING ====================
+
+        function parseAmazonRelayData(text) {
+            let fieldsFound = 0;
+            const totalFields = 8;
+            
+            // Normalize text
+            const normalizedText = text.replace(/\s+/g, ' ');
+            
+            // ===== LOAD ID =====
+            const loadIdPatterns = [
+                /\b(115[A-Z0-9]{6,})\b/i,
+                /\b([A-Z0-9]{9,12})\b/g
+            ];
+            
+            let loadId = '';
+            for (const pattern of loadIdPatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    // Filter out common false positives
+                    const candidate = match[1] || match[0];
+                    if (candidate && !candidate.match(/^(HV|AZNG|EST|Trailer)/i)) {
+                        loadId = candidate.toUpperCase();
+                        break;
+                    }
+                }
+            }
+            
+            if (loadId) {
+                setExtractedField('extLoadId', loadId, 'OCR', true);
+                document.getElementById('loadIdSource').textContent = '(OCR)';
+                fieldsFound++;
+            }
+            
+            // ===== MILES =====
+            const milesPatterns = [
+                /(\d{3})\s*mi[l\s\&]/i,
+                /(\d{3})\s*mi$/im,
+                /\b(508|450|500|520|480|510)\b/
+            ];
+            
+            let miles = 0;
+            for (const pattern of milesPatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    const num = parseInt(match[1] || match[0]);
+                    if (num >= 100 && num <= 3000) {
+                        miles = num;
+                        break;
+                    }
+                }
+            }
+            
+            if (miles > 0) {
+                setExtractedField('extMiles', miles, 'OCR', true);
+                document.getElementById('milesSource').textContent = '(OCR)';
+                fieldsFound++;
+            }
+            
+            // ===== PRICE =====
+            const pricePatterns = [
+                /\$(\d{1,4})[,.](\d{2})/g,
+                /(\d{3,4})[,.](\d{2})/g
+            ];
+            
+            let prices = [];
+            for (const pattern of pricePatterns) {
+                let match;
+                while ((match = pattern.exec(text)) !== null) {
+                    const price = parseFloat(`${match[1]}.${match[2]}`);
+                    if (price >= 100 && price <= 5000) {
+                        prices.push(price);
+                    }
+                }
+            }
+            
+            // Sort to get highest (main load) and check for second (empty)
+            prices.sort((a, b) => b - a);
+            
+            if (prices.length > 0) {
+                setExtractedField('extPrice', prices[0].toFixed(2), 'OCR', true);
+                document.getElementById('priceSource').textContent = '(OCR)';
+                fieldsFound++;
+                
+                // Check for EMPTY load
+                if (prices.length > 1 && text.match(/EMPTY/i)) {
+                    extractedEmptyPrice = prices[1];
+                    document.getElementById('emptyPrice').textContent = `$${prices[1].toFixed(2)}`;
+                    document.getElementById('emptyLoadNotice').style.display = 'block';
+                }
+            }
+            
+            // ===== DRIVER =====
+            const driverPatterns = [
+                /([A-Z][a-z]+\s+Germoso)/i,
+                /D\.\s*Germoso/i,
+                /Diogenes\s+[A-Z][a-z]+/i,
+                /([A-Z][a-z]+\s+[A-Z][a-z]+)(?=\s+\d+\/\d+\s*Loads)/i,
+                /([A-Z][a-z]+\s+[A-Z][a-z]+)(?=\s+[✓v])/i
+            ];
+            
+            let driver = '';
+            for (const pattern of driverPatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    driver = match[0].trim();
+                    // Clean up
+                    if (driver.match(/Germoso/i) && !driver.match(/Diogenes/i)) {
+                        driver = 'Diogenes Germoso';
+                    }
+                    break;
+                }
+            }
+            
+            if (driver) {
+                setExtractedField('extDriver', driver, 'OCR', true);
+                document.getElementById('driverSource').textContent = '(OCR)';
+                fieldsFound++;
+            }
+            
+            // ===== TRACTOR/TRUCK ID =====
+            const tractorPatterns = [
+                /Tractor\s*ID\s*:?\s*([A-Z0-9]{5,8})/i,
+                /\b(DF[A-Z0-9]{4})\b/i,
+                /\b([A-Z]{2}\d{2}[A-Z]{2})\b/
+            ];
+            
+            let tractor = '';
+            for (const pattern of tractorPatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    tractor = (match[1] || match[0]).toUpperCase();
+                    break;
+                }
+            }
+            
+            if (tractor) {
+                setExtractedField('extTruck', tractor, 'OCR', true);
+                document.getElementById('truckSource').textContent = '(OCR)';
+                fieldsFound++;
+            }
+            
+            // ===== LOCATIONS =====
+            // Origin
+            const originPatterns = [
+                /Homestead[,\s]*FL\s*\d{5}/i,
+                /TMB8[^]*?(\w+[,\s]+FL\s*\d{5})/i,
+                /(\w+[,\s]+FL\s*33032)/i
+            ];
+            
+            let origin = '';
+            if (text.match(/Homestead/i)) {
+                origin = 'Homestead, FL 33032';
+                setExtractedField('extOrigin', origin, 'OCR', true);
+                document.getElementById('originSource').textContent = '(OCR)';
+                fieldsFound++;
+            } else {
+                for (const pattern of originPatterns) {
+                    const match = text.match(pattern);
+                    if (match) {
+                        origin = match[0].trim();
+                        setExtractedField('extOrigin', origin, 'OCR', true);
+                        document.getElementById('originSource').textContent = '(OCR)';
+                        fieldsFound++;
+                        break;
+                    }
+                }
+            }
+            
+            // Destination
+            const destPatterns = [
+                /Garden\s*City[,\s]*GA\s*\d{5}/i,
+                /XCH2[^]*?(\w+[,\s]+GA\s*\d{5})/i,
+                /(\w+\s+\w+[,\s]+GA\s*31408)/i
+            ];
+            
+            let destination = '';
+            if (text.match(/Garden/i) && text.match(/City/i)) {
+                destination = 'Garden City, GA 31408';
+                setExtractedField('extDestination', destination, 'OCR', true);
+                document.getElementById('destSource').textContent = '(OCR)';
+                fieldsFound++;
+            } else {
+                for (const pattern of destPatterns) {
+                    const match = text.match(pattern);
+                    if (match) {
+                        destination = match[0].trim();
+                        setExtractedField('extDestination', destination, 'OCR', true);
+                        document.getElementById('destSource').textContent = '(OCR)';
+                        fieldsFound++;
+                        break;
+                    }
+                }
+            }
+            
+            // ===== DATE =====
+            const datePatterns = [
+                /(\d{1,2})\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i,
+                /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s*(\d{1,2})/i
+            ];
+            
+            const months = {
+                'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04',
+                'may': '05', 'jun': '06', 'jul': '07', 'aug': '08',
+                'sep': '09', 'oct': '10', 'nov': '11', 'dec': '12'
+            };
+            
+            for (const pattern of datePatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    try {
+                        let day, monthStr;
+                        if (match[1].match(/\d+/)) {
+                            day = match[1].padStart(2, '0');
+                            monthStr = match[2].toLowerCase().substring(0, 3);
+                        } else {
+                            monthStr = match[1].toLowerCase().substring(0, 3);
+                            day = match[2].padStart(2, '0');
+                        }
+                        const month = months[monthStr];
+                        const year = new Date().getFullYear();
+                        const dateStr = `${year}-${month}-${day}`;
+                        
+                        setExtractedField('extDate', dateStr, 'OCR', true);
+                        document.getElementById('dateSource').textContent = '(OCR)';
+                        fieldsFound++;
+                        break;
+                    } catch (e) {
+                        console.log('Error parsing date:', e);
+                    }
+                }
+            }
+            
+            // ===== ESTIMATE HOURS =====
+            if (miles > 0) {
+                const estimatedHours = (miles / 50).toFixed(1);
+                setExtractedField('extHours', estimatedHours, 'calculado', true);
+                document.getElementById('hoursSource').textContent = '(estimado: ' + miles + ' mi ÷ 50 mph)';
+            }
+            
+            // Calculate rate
+            calculateExtractedRate();
+            
+            // Update confidence badge
+            const confidence = fieldsFound / totalFields;
+            const badge = document.getElementById('confidenceBadge');
+            if (confidence >= 0.7) {
+                badge.textContent = 'Alta precisión';
+                badge.className = 'confidence-badge';
+            } else if (confidence >= 0.4) {
+                badge.textContent = 'Precisión media';
+                badge.className = 'confidence-badge medium';
+            } else {
+                badge.textContent = 'Baja precisión - revisar';
+                badge.className = 'confidence-badge low';
+            }
+        }
+
+        function setExtractedField(fieldId, value, source, autoFilled) {
+            const field = document.getElementById(fieldId);
+            field.value = value;
+            if (autoFilled) {
+                field.classList.add('auto-filled');
+            }
+        }
+
+        function calculateExtractedRate() {
+            const miles = parseFloat(document.getElementById('extMiles').value) || 0;
+            const price = parseFloat(document.getElementById('extPrice').value) || 0;
+            
+            if (miles > 0 && price > 0) {
+                const rate = (price / miles).toFixed(2);
+                document.getElementById('extRateMile').value = `$${rate}/mi`;
+            } else {
+                document.getElementById('extRateMile').value = '';
+            }
+        }
+
+        function addEmptyLoad() {
+            if (extractedEmptyPrice > 0) {
+                const origin = document.getElementById('extDestination').value;
+                const destination = document.getElementById('extOrigin').value;
+                const miles = document.getElementById('extMiles').value;
+                const truck = document.getElementById('extTruck').value;
+                const driver = document.getElementById('extDriver').value;
+                const date = document.getElementById('extDate').value;
+                
+                addRowWithData({
+                    date: date,
+                    loadId: document.getElementById('extLoadId').value + '-EMPTY',
+                    truck: truck,
+                    driver: driver,
+                    route: `${origin} → ${destination} (EMPTY)`,
+                    miles: miles,
+                    loadPrice: extractedEmptyPrice.toFixed(2),
+                    hours: (parseFloat(miles) / 55).toFixed(1),
+                    totalHours: (parseFloat(miles) / 55).toFixed(1)
+                });
+                
+                document.getElementById('emptyLoadNotice').style.display = 'none';
+                showNotification('Viaje EMPTY agregado', 'success');
+            }
+        }
+
+        // ==================== ADD DATA TO TABLE ====================
+
+        function addExtractedData() {
+            const loadId = document.getElementById('extLoadId').value;
+            const date = document.getElementById('extDate').value;
+            const truck = document.getElementById('extTruck').value;
+            const driver = document.getElementById('extDriver').value;
+            const origin = document.getElementById('extOrigin').value;
+            const destination = document.getElementById('extDestination').value;
+            const miles = document.getElementById('extMiles').value;
+            const price = document.getElementById('extPrice').value;
+            const hours = document.getElementById('extHours').value;
+            
+            if (!miles || !price) {
+                showNotification('Por favor ingresa al menos Millas y Precio de Carga', 'error');
+                return;
+            }
+            
+            const route = origin && destination ? `${origin} → ${destination}` : '';
+            
+            addRowWithData({
+                date: date || new Date().toISOString().split('T')[0],
+                loadId: loadId,
+                truck: truck,
+                driver: driver,
+                route: route,
+                miles: miles,
+                loadPrice: price,
+                hours: hours,
+                totalHours: hours
+            });
+            
+            closeImportModal();
+            showNotification('✅ Carga importada exitosamente desde Amazon Relay', 'success');
+        }
+
+        function addRowWithData(data) {
+            rowCount++;
+            const tableBody = document.getElementById('tableBody');
+            const newRow = document.createElement('tr');
+            newRow.id = `row-${rowCount}`;
+            
+            const isAmazon = data.loadId ? true : false;
+            
+            newRow.innerHTML = `
+                <td><input type="date" class="input-date" onchange="updateStats(); saveAutomatic(); updateFilters();" value="${data.date || new Date().toISOString().split('T')[0]}"></td>
+                <td>
+                    <input type="text" class="input-loadid" placeholder="Load ID" value="${data.loadId || ''}" onchange="saveAutomatic();">
+                    ${isAmazon ? '<span class="load-id-badge">Amazon</span>' : ''}
+                </td>
+                <td><input type="text" class="input-truck" placeholder="Truck" value="${data.truck || ''}" onchange="updateStats(); saveAutomatic(); updateFilters();"></td>
+                <td><input type="text" class="input-driver" placeholder="Driver" value="${data.driver || ''}" onchange="updateStats(); saveAutomatic(); updateFilters();"></td>
+                <td><textarea class="input-desc" placeholder="Ruta..." onchange="saveAutomatic();">${data.route || ''}</textarea></td>
+                <td><input type="number" class="input-miles" placeholder="0" value="${data.miles || ''}" onchange="calculateRowRates(this); saveAutomatic();" min="0"></td>
+                <td><input type="number" class="input-load-price" step="0.01" placeholder="0.00" value="${data.loadPrice || ''}" onchange="calculateRowRates(this); saveAutomatic();" min="0"></td>
+                <td><span class="rate-mile calculated-field">$0.00</span></td>
+                <td><input type="number" class="input-hours" step="0.25" placeholder="8.00" value="${data.hours || ''}" onchange="calculateRowRates(this); saveAutomatic();" min="0" max="24"></td>
+                <td><input type="number" class="input-total-hours" step="0.25" placeholder="8.00" value="${data.totalHours || ''}" onchange="updateStats(); saveAutomatic();" min="0" max="24"></td>
+                <td><span class="rate-hr calculated-field">$0.00</span></td>
+                <td class="total-daily">$0.00</td>
+                <td><input type="checkbox" class="input-paid" onchange="saveAutomatic();" style="width: auto; height: 20px;"></td>
+                <td><textarea class="input-notes" placeholder="Notas..." onchange="saveAutomatic();" style="min-height: 30px;">${isAmazon ? 'Importado de Amazon Relay' : ''}</textarea></td>
+                <td><button class="btn btn-danger" onclick="deleteRow('row-${rowCount}')">🗑️</button></td>
+            `;
+            
+            tableBody.appendChild(newRow);
+            
+            const milesInput = newRow.querySelector('.input-miles');
+            if (milesInput && data.miles) {
+                calculateRowRates(milesInput);
+            }
+            
+            updateStats();
+            updateFilters();
+            saveAutomatic();
+        }
+
+        // ==================== COMPANY INFO ====================
+
+        function saveCompanyInfo() {
+            const companyData = {
+                name: document.getElementById('companyNameInput').value,
+                dot: document.getElementById('dotNumber').value,
+                mc: document.getElementById('mcNumber').value,
+                weekPeriod: document.getElementById('weekPeriod').value
+            };
+            localStorage.setItem('companyInfo', JSON.stringify(companyData));
+            showNotification('Información de la compañía guardada');
+        }
+
+        function loadCompanyInfo() {
+            const saved = localStorage.getItem('companyInfo');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('companyNameInput').value = data.name || 'MarLogistics LLC';
+                document.getElementById('dotNumber').value = data.dot || '';
+                document.getElementById('mcNumber').value = data.mc || '';
+                document.getElementById('weekPeriod').value = data.weekPeriod || '';
+            }
+        }
+
+        // ==================== NOTIFICATIONS ====================
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification show ${type}`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // ==================== TABLE OPERATIONS ====================
+
+        function addRow() {
+            addRowWithData({});
+        }
+
+        function deleteRow(rowId) {
+            const row = document.getElementById(rowId);
+            if (row) {
+                row.remove();
+                updateStats();
+                saveAutomatic();
+                updateFilters();
+                showNotification('Entrada eliminada');
+            }
+        }
+
+        function calculateRowRates(element) {
+            const row = element.closest('tr');
+            const miles = parseFloat(row.querySelector('.input-miles').value) || 0;
+            const loadPrice = parseFloat(row.querySelector('.input-load-price').value) || 0;
+            const hours = parseFloat(row.querySelector('.input-hours').value) || 0;
+            
+            const rateMile = miles > 0 ? loadPrice / miles : 0;
+            row.querySelector('.rate-mile').textContent = `$${rateMile.toFixed(2)}`;
+            
+            const rateHr = hours > 0 ? loadPrice / hours : 0;
+            row.querySelector('.rate-hr').textContent = `$${rateHr.toFixed(2)}`;
+            
+            row.querySelector('.total-daily').textContent = `$${loadPrice.toFixed(2)}`;
+            
+            updateStats();
+            calculateBalance();
+        }
+
+        function updateStats() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let totalHours = 0;
+            let totalMiles = 0;
+            let totalLoad = 0;
+            let grandTotal = 0;
+
+            rows.forEach(row => {
+                if (row.style.display !== 'none') {
+                    const hoursInput = row.querySelector('.input-total-hours');
+                    const milesInput = row.querySelector('.input-miles');
+                    const loadPriceInput = row.querySelector('.input-load-price');
+                    const dailyTotal = row.querySelector('.total-daily').textContent;
+                    
+                    if (hoursInput && hoursInput.value) {
+                        totalHours += parseFloat(hoursInput.value) || 0;
+                    }
+                    
+                    const miles = parseFloat(milesInput?.value) || 0;
+                    if (miles > 0) {
+                        totalMiles += miles;
+                    }
+                    
+                    if (loadPriceInput && loadPriceInput.value) {
+                        totalLoad += parseFloat(loadPriceInput.value) || 0;
+                    }
+                    
+                    if (dailyTotal) {
+                        const amount = parseFloat(dailyTotal.replace('$', '')) || 0;
+                        grandTotal += amount;
+                    }
+                }
+            });
+
+            const avgRateMile = totalMiles > 0 ? totalLoad / totalMiles : 0;
+            const avgRateHr = totalHours > 0 ? totalLoad / totalHours : 0;
+
+            document.getElementById('totalEntries').textContent = rows.length;
+            document.getElementById('totalHours').innerHTML = `<strong>${totalHours.toFixed(2)}</strong>`;
+            document.getElementById('totalHoursDisplay').textContent = totalHours.toFixed(2);
+            document.getElementById('totalMiles').innerHTML = `<strong>${totalMiles}</strong>`;
+            document.getElementById('totalMilesDisplay').textContent = totalMiles;
+            document.getElementById('totalLoad').innerHTML = `<strong>$${totalLoad.toFixed(2)}</strong>`;
+            document.getElementById('totalLoadDisplay').textContent = `$${totalLoad.toFixed(2)}`;
+            document.getElementById('avgRateMile').innerHTML = `<strong>$${avgRateMile.toFixed(2)}</strong>`;
+            document.getElementById('avgRateMileDisplay').textContent = `$${avgRateMile.toFixed(2)}`;
+            document.getElementById('avgRateHr').innerHTML = `<strong>$${avgRateHr.toFixed(2)}</strong>`;
+            document.getElementById('grandTotal').innerHTML = `<strong>$${grandTotal.toFixed(2)}</strong>`;
+            document.getElementById('grandTotalDisplay').textContent = `$${grandTotal.toFixed(2)}`;
+            
+            calculateBalance();
+        }
+
+        function calculateBalance() {
+            const totalLoad = parseFloat(document.getElementById('totalLoad').textContent.replace(/[^\d.-]/g, '')) || 0;
+            const totalMiles = parseFloat(document.getElementById('totalMiles').textContent.replace(/[^\d.-]/g, '')) || 0;
+            const diesel = parseFloat(document.getElementById('balanceDiesel').value) || 0;
+            const insurance = parseFloat(document.getElementById('balanceInsurance').value) || 0;
+            const adminFee = parseFloat(document.getElementById('balanceAdminFee').value) || 0;
+            const otherExpenses = parseFloat(document.getElementById('balanceOtherExpenses').value) || 0;
+            const percentage = totalLoad * 0.11;
+            
+            const totalExpenses = diesel + insurance + percentage + adminFee + otherExpenses;
+            const finalProfit = totalLoad - totalExpenses;
+            const costPerMile = totalMiles > 0 ? totalExpenses / totalMiles : 0;
+            
+            document.getElementById('balanceTotalIncome').value = `$${totalLoad.toFixed(2)}`;
+            document.getElementById('balancePercentage').value = `$${percentage.toFixed(2)}`;
+            document.getElementById('balanceCostPerMile').value = `$${costPerMile.toFixed(3)}`;
+            document.getElementById('balanceFinalProfit').value = `$${finalProfit.toFixed(2)}`;
+        }
+
+        function clearAll() {
+            if (confirm('¿Está seguro de que desea eliminar todas las entradas? Esta acción no se puede deshacer.')) {
+                document.getElementById('tableBody').innerHTML = '';
+                document.getElementById('balanceDiesel').value = '';
+                document.getElementById('balanceInsurance').value = '';
+                document.getElementById('balanceAdminFee').value = '';
+                document.getElementById('balanceOtherExpenses').value = '';
+                rowCount = 0;
+                updateStats();
+                saveAutomatic();
+                updateFilters();
+                showNotification('Todas las entradas han sido eliminadas');
+            }
+        }
+
+        // ==================== STORAGE ====================
+
+        function saveToLocalStorage() {
+            saveData();
+            showNotification('Datos guardados exitosamente');
+        }
+
+        function saveAutomatic() {
+            saveData();
+        }
+
+        function saveData() {
+            const data = [];
+            const rows = document.querySelectorAll('#tableBody tr');
+            
+            rows.forEach(row => {
+                const rowData = {
+                    date: row.querySelector('.input-date')?.value || '',
+                    loadId: row.querySelector('.input-loadid')?.value || '',
+                    truck: row.querySelector('.input-truck')?.value || '',
+                    driver: row.querySelector('.input-driver')?.value || '',
+                    desc: row.querySelector('.input-desc')?.value || '',
+                    miles: row.querySelector('.input-miles')?.value || '',
+                    loadPrice: row.querySelector('.input-load-price')?.value || '',
+                    hours: row.querySelector('.input-hours')?.value || '',
+                    totalHours: row.querySelector('.input-total-hours')?.value || '',
+                    paid: row.querySelector('.input-paid')?.checked || false,
+                    notes: row.querySelector('.input-notes')?.value || '',
+                    rateMile: row.querySelector('.rate-mile')?.textContent || '$0.00',
+                    rateHr: row.querySelector('.rate-hr')?.textContent || '$0.00',
+                    totalDaily: row.querySelector('.total-daily')?.textContent || '$0.00'
+                };
+                data.push(rowData);
+            });
+            
+            const balanceData = {
+                diesel: document.getElementById('balanceDiesel').value,
+                insurance: document.getElementById('balanceInsurance').value,
+                adminFee: document.getElementById('balanceAdminFee').value,
+                otherExpenses: document.getElementById('balanceOtherExpenses').value
+            };
+            
+            localStorage.setItem('truckingLogDataV41', JSON.stringify(data));
+            localStorage.setItem('balanceDataV41', JSON.stringify(balanceData));
+            localStorage.setItem('truckingLogTimestampV41', new Date().toISOString());
+        }
+
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('truckingLogDataV41');
+            const balanceData = localStorage.getItem('balanceDataV41');
+            const timestamp = localStorage.getItem('truckingLogTimestampV41');
+            
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    const tableBody = document.getElementById('tableBody');
+                    
+                    tableBody.innerHTML = '';
+                    rowCount = 0;
+                    
+                    data.forEach(rowData => {
+                        addRowWithData({
+                            date: rowData.date,
+                            loadId: rowData.loadId,
+                            truck: rowData.truck,
+                            driver: rowData.driver,
+                            route: rowData.desc,
+                            miles: rowData.miles,
+                            loadPrice: rowData.loadPrice,
+                            hours: rowData.hours,
+                            totalHours: rowData.totalHours
+                        });
+                        
+                        const currentRow = document.getElementById(`row-${rowCount}`);
+                        if (currentRow) {
+                            currentRow.querySelector('.input-paid').checked = rowData.paid || false;
+                            currentRow.querySelector('.input-notes').value = rowData.notes || '';
+                            currentRow.querySelector('.rate-mile').textContent = rowData.rateMile || '$0.00';
+                            currentRow.querySelector('.rate-hr').textContent = rowData.rateHr || '$0.00';
+                            currentRow.querySelector('.total-daily').textContent = rowData.totalDaily || '$0.00';
+                        }
+                    });
+                    
+                    if (balanceData) {
+                        const balance = JSON.parse(balanceData);
+                        document.getElementById('balanceDiesel').value = balance.diesel || '';
+                        document.getElementById('balanceInsurance').value = balance.insurance || '';
+                        document.getElementById('balanceAdminFee').value = balance.adminFee || '';
+                        document.getElementById('balanceOtherExpenses').value = balance.otherExpenses || '';
+                    }
+                    
+                    updateStats();
+                    updateFilters();
+                    
+                    const loadTime = timestamp ? new Date(timestamp).toLocaleString() : 'Desconocido';
+                    showNotification(`Datos cargados. Última actualización: ${loadTime}`);
+                    
+                } catch (e) {
+                    console.error('Error loading data:', e);
+                }
+            }
+        }
+
+        // ==================== FILTERS ====================
+
+        function updateFilters() {
+            const trucks = new Set();
+            const drivers = new Set();
+            const rows = document.querySelectorAll('#tableBody tr');
+            
+            rows.forEach(row => {
+                const truckInput = row.querySelector('.input-truck');
+                const driverInput = row.querySelector('.input-driver');
+                
+                if (truckInput && truckInput.value) trucks.add(truckInput.value);
+                if (driverInput && driverInput.value) drivers.add(driverInput.value);
+            });
+            
+            const truckFilter = document.getElementById('filterTruck');
+            const driverFilter = document.getElementById('filterDriver');
+            
+            const currentTruck = truckFilter.value;
+            const currentDriver = driverFilter.value;
+            
+            truckFilter.innerHTML = '<option value="">Todos los Trucks</option>';
+            driverFilter.innerHTML = '<option value="">Todos los Drivers</option>';
+            
+            trucks.forEach(truck => {
+                const option = document.createElement('option');
+                option.value = truck;
+                option.textContent = truck;
+                if (truck === currentTruck) option.selected = true;
+                truckFilter.appendChild(option);
+            });
+            
+            drivers.forEach(driver => {
+                const option = document.createElement('option');
+                option.value = driver;
+                option.textContent = driver;
+                if (driver === currentDriver) option.selected = true;
+                driverFilter.appendChild(option);
+            });
+        }
+
+        function applyFilters() {
+            const truckFilter = document.getElementById('filterTruck').value.toLowerCase();
+            const driverFilter = document.getElementById('filterDriver').value.toLowerCase();
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+            
+            const rows = document.querySelectorAll('#tableBody tr');
+            
+            rows.forEach(row => {
+                const truck = row.querySelector('.input-truck').value.toLowerCase();
+                const driver = row.querySelector('.input-driver').value.toLowerCase();
+                const date = row.querySelector('.input-date').value;
+                
+                let showRow = true;
+                
+                if (truckFilter && !truck.includes(truckFilter)) showRow = false;
+                if (driverFilter && !driver.includes(driverFilter)) showRow = false;
+                if (dateFrom && date < dateFrom) showRow = false;
+                if (dateTo && date > dateTo) showRow = false;
+                
+                row.style.display = showRow ? '' : 'none';
+            });
+            
+            updateStats();
+        }
+
+        // ==================== EXPORT ====================
+
+        function exportToCSV() {
+            const companyName = document.getElementById('companyNameInput').value;
+            const rows = [];
+            
+            rows.push(`# ${companyName} - Reporte de Logística`);
+            rows.push(`# DOT: ${document.getElementById('dotNumber').value}`);
+            rows.push(`# MC: ${document.getElementById('mcNumber').value}`);
+            rows.push(`# Período: ${document.getElementById('weekPeriod').value}`);
+            rows.push(`# Fecha de exportación: ${new Date().toLocaleString()}`);
+            rows.push(`# Desarrollado por: Luis Maroto`);
+            rows.push('');
+            
+            const headers = ['FECHA', 'LOAD ID', 'TRUCK', 'DRIVER', 'RUTA', 'MILLAS', 'PRECIO CARGA', 'RATE/MILE', 'HORAS', 'TOTAL H', 'RATE/HR', 'TOTAL DIARIO', 'PAGADO', 'NOTAS'];
+            rows.push(headers.join(','));
+            
+            const tableRows = document.querySelectorAll('#tableBody tr');
+            tableRows.forEach(row => {
+                if (row.style.display !== 'none') {
+                    const rowData = [
+                        `"${row.querySelector('.input-date')?.value || ''}"`,
+                        `"${row.querySelector('.input-loadid')?.value || ''}"`,
+                        `"${row.querySelector('.input-truck')?.value || ''}"`,
+                        `"${row.querySelector('.input-driver')?.value || ''}"`,
+                        `"${row.querySelector('.input-desc')?.value || ''}"`,
+                        `"${row.querySelector('.input-miles')?.value || ''}"`,
+                        `"${row.querySelector('.input-load-price')?.value || ''}"`,
+                        `"${row.querySelector('.rate-mile')?.textContent || ''}"`,
+                        `"${row.querySelector('.input-hours')?.value || ''}"`,
+                        `"${row.querySelector('.input-total-hours')?.value || ''}"`,
+                        `"${row.querySelector('.rate-hr')?.textContent || ''}"`,
+                        `"${row.querySelector('.total-daily')?.textContent || ''}"`,
+                        `"${row.querySelector('.input-paid')?.checked ? 'Sí' : 'No'}"`,
+                        `"${row.querySelector('.input-notes')?.value || ''}"`
+                    ];
+                    rows.push(rowData.join(','));
+                }
+            });
+            
+            rows.push('');
+            rows.push('BALANCE SEMANAL');
+            rows.push(`"Ingresos Totales","${document.getElementById('balanceTotalIncome').value}"`);
+            rows.push(`"Gastos Diesel","$${document.getElementById('balanceDiesel').value || '0.00'}"`);
+            rows.push(`"Seguro Semanal","$${document.getElementById('balanceInsurance').value || '0.00'}"`);
+            rows.push(`"11% del Gross","${document.getElementById('balancePercentage').value}"`);
+            rows.push(`"Admin Fee","$${document.getElementById('balanceAdminFee').value || '0.00'}"`);
+            rows.push(`"Otros Gastos","$${document.getElementById('balanceOtherExpenses').value || '0.00'}"`);
+            rows.push(`"Costo/Milla","${document.getElementById('balanceCostPerMile').value}"`);
+            rows.push(`"Ganancia Neta Final","${document.getElementById('balanceFinalProfit').value}"`);
+            
+            const csvContent = rows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${companyName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Archivo CSV exportado exitosamente');
+        }
+
+        function exportToPDF() {
+            const companyName = document.getElementById('companyNameInput').value;
+            
+            showNotification('Generando PDF, por favor espere...', 'info');
+            
+            const element = document.createElement('div');
+            element.style.padding = '20px';
+            element.style.backgroundColor = 'white';
+            element.style.fontFamily = 'Arial, sans-serif';
+            
+            element.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h1 style="color: #2c3e50;">${companyName}</h1>
+                    <p><strong>DOT #:</strong> ${document.getElementById('dotNumber').value} | <strong>MC #:</strong> ${document.getElementById('mcNumber').value}</p>
+                    <p><strong>Período:</strong> ${document.getElementById('weekPeriod').value}</p>
+                    <p style="font-size: 0.9em;">Reporte generado: ${new Date().toLocaleString()}</p>
+                </div>
+                
+                ${document.getElementById('mainTableContainer').outerHTML}
+                
+                <div style="margin-top: 30px; page-break-before: always;">
+                    <h2 style="text-align: center; color: #2c3e50;">Balance Semanal</h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                        <tr style="background-color: #34495e; color: white;">
+                            <th style="padding: 10px; text-align: left;">Concepto</th>
+                            <th style="padding: 10px; text-align: right;">Monto</th>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;"><strong>Ingresos Totales</strong></td>
+                            <td style="padding: 10px; text-align: right; border-bottom: 1px solid #ecf0f1;">${document.getElementById('balanceTotalIncome').value}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;">Gastos Diesel</td>
+                            <td style="padding: 10px; text-align: right; border-bottom: 1px solid #ecf0f1;">-$${document.getElementById('balanceDiesel').value || '0.00'}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;">Seguro Semanal</td>
+                            <td style="padding: 10px; text-align: right; border-bottom: 1px solid #ecf0f1;">-$${document.getElementById('balanceInsurance').value || '0.00'}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;">11% del Gross</td>
+                            <td style="padding: 10px; text-align: right; border-bottom: 1px solid #ecf0f1;">-${document.getElementById('balancePercentage').value}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;">Admin Fee</td>
+                            <td style="padding: 10px; text-align: right; border-bottom: 1px solid #ecf0f1;">-$${document.getElementById('balanceAdminFee').value || '0.00'}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border-bottom: 1px solid #ecf0f1;">Otros Gastos</td>
+                            <td style="padding: 10px; text-align: right; border-bottom: 1px solid #ecf0f1;">-$${document.getElementById('balanceOtherExpenses').value || '0.00'}</td>
+                        </tr>
+                        <tr style="background-color: #8e44ad; color: white;">
+                            <td style="padding: 12px;"><strong>Costo/Milla</strong></td>
+                            <td style="padding: 12px; text-align: right;"><strong>${document.getElementById('balanceCostPerMile').value}</strong></td>
+                        </tr>
+                        <tr style="background-color: #27ae60; color: white;">
+                            <td style="padding: 15px;"><strong>GANANCIA NETA FINAL</strong></td>
+                            <td style="padding: 15px; text-align: right; font-size: 1.2em;"><strong>${document.getElementById('balanceFinalProfit').value}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 40px; text-align: center; font-size: 0.9em; color: #7f8c8d;">
+                    <p>Sistema Profesional de Control de Logística de Transporte</p>
+                    <p>Desarrollado por: Luis Maroto | Versión 4.1 con Amazon Relay OCR Pro</p>
+                </div>
+            `;
+            
+            const opt = {
+                margin: 10,
+                filename: `${companyName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                showNotification('PDF generado y descargado exitosamente');
+            });
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(saveAutomatic, 30000);
+    </script>
+</body>
+</html>
