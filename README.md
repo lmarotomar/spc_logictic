@@ -115,7 +115,7 @@ Este proyecto está bajo la Licencia MIT. Ver el archivo [LICENSE](LICENSE) para
 **Luis Maroto**
 
 - Desarrollado para MarLogistics LLC
-- Versión 3.0 - Enero 2025
+- Versión 3.0 - Enero 2026
 
 ## 📞 Soporte
 
